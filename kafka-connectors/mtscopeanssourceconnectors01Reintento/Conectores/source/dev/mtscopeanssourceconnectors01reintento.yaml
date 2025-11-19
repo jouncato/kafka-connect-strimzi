@@ -1,0 +1,35 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: mtscopeanssourceconnectors01reintento
+  namespace: nm-mintic-aro-dev
+  labels:
+    strimzi.io/cluster: connect-reintentos
+spec:
+  class: io.confluent.connect.jdbc.JdbcSourceConnector
+  tasksMax: 2
+  config:
+    mode: timestamp
+    timestamp.column.name: FECHA_REG
+    poll.interval.ms: '3000'
+    timestamp.delay.interval.ms: '5000'
+    connection.url: jdbc:oracle:thin:@//bogexavm1-devqa-scan.claro.co:1525/SRV_COM_MINTICKPISUPPORT_QA.bogexaqapri1.cesdevqavcn1.oraclevcn.com
+    connection.user: MINTICKPI_QA
+    connection.password: C0l0m6i4_2o25
+    validate.non.null: 'false'
+    numeric.mapping: best_fit
+    decimal.handling.mode: precise
+    query: >
+      SELECT ANNO, MES, ID_TECNOLOGIA, ID_AMBITO, TIPO_DE_INDICADOR, VALOR_INDICADOR, FASE_MERCADO, ZONA, VALOR_OBJETIVO, SUPERA_VALOR_OBJETIVO, FECHA_REG, ID_SCOPE, TIPO_OPERACION FROM TB_COM_SCOPEANS WHERE FECHA_REG > ? AND FECHA_REG IS NOT NULL AND STATUS = 4008 ORDER BY FECHA_REG
+    transforms: SetTopic
+    transforms.SetTopic.type: org.apache.kafka.connect.transforms.RegexRouter
+    transforms.SetTopic.regex: '.*'
+    transforms.SetTopic.replacement: PerIndiminticrep01Topic
+    errors.tolerance: all
+    errors.log.enable: true
+    errors.log.include.messages: true
+    errors.retry.timeout: '300000'
+    errors.retry.delay.max.ms: '60000'
+    errors.deadletterqueue.topic.name: dlq-PerIndiminticrep01Topic
+    errors.deadletterqueue.context.headers.enable: true
+    errors.deadletterqueue.topic.replication.factor: '3'

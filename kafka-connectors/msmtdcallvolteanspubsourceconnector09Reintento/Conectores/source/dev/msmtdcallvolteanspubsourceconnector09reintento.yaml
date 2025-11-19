@@ -1,0 +1,46 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: msmtdcallvolteanspubsourceconnector09reintento
+  namespace: nm-mintic-aro-dev
+  labels:
+    strimzi.io/cluster: connect-reintentos
+spec:
+  class: io.confluent.connect.jdbc.JdbcSourceConnector
+  tasksMax: 2
+  config:
+    poll.interval.ms: '3000'
+    mode: timestamp
+    timestamp.column.name: FECHA_REG
+    numeric.mapping: best_fit
+    decimal.handling.mode: precise
+    connection.url: 'jdbc:oracle:thin:@//bogexavm1-devqa-scan.claro.co:1525/SRV_COM_MINTICKPISUPPORT_QA.bogexaqapri1.cesdevqavcn1.oraclevcn.com'
+    connection.user: 'MINTICKPI_QA'
+    connection.password: 'C0l0m6i4_2o25'
+    validate.non.null: 'false'
+    transforms: castFields
+    transforms.castFields.type: org.apache.kafka.connect.transforms.Cast$Value
+    transforms.castFields.spec: 'FECHA_REG:string'
+    query: 'SELECT
+        ANNO AS ANNO,
+        MES AS MES,
+        FECHA AS FECHA,
+        HORA AS HORA,
+        NOMBRE_SECTOR AS NOMBRE_SECTOR,
+        ERAB_TERMINADOS_ANNORMALMENTE AS ERAB_TERMINADOS_ANNORMALMENTE,
+        TIEMPO_ACTIVO_ERAB AS TIEMPO_ACTIVO_ERAB,
+        FECHA_REG AS FECHA_REG,
+        ID_DROPCALL3G AS ID_DROPCALL3G,
+        TIPO_OPERACION AS TIPO_OPERACION
+        FROM TB_COM_DROPCALLVOLTEANS
+        WHERE FECHA_REG IS NOT NULL
+        AND FECHA_REG > ?
+        AND EXTRACT(MONTH FROM FECHA_REG) = 1
+        AND STATUS = 4008
+        ORDER BY FECHA_REG'
+    topic.name: 'PerIndiminticrep09Topic'
+    errors.tolerance: all
+    errors.log.enable: true
+    errors.log.include.messages: true
+    errors.deadletterqueue.topic.name: 'dlq.PerIndiminticrep09Topic'
+    errors.deadletterqueue.context.headers.enable: true

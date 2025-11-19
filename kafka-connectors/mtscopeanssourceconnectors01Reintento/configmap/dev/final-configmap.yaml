@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minticrep01-reintentos-configmap
+  namespace: nm-mintic-aro-dev
+data:
+  TOPIC_SOURCE_ENV: PerIndiminticrep01Topic
+  ORACLE_STRING_ENV: jdbc:oracle:thin:@//bogexavm1-devqa-scan.claro.co:1525/SRV_COM_MINTICKPISUPPORT_QA.bogexaqapri1.cesdevqavcn1.oraclevcn.com
+  ORACLE_USER_ENV: MINTICKPI_QA
+  ORACLE_PASS_ENV: C0l0m6i4_2o25

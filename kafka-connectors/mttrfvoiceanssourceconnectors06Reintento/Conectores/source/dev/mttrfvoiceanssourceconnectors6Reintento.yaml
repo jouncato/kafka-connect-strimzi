@@ -1,0 +1,46 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: mttrfvoiceanssourceconnectors06reintento
+  namespace: nm-mintic-aro-dev
+  labels:
+    strimzi.io/cluster: connect-reintentos
+spec:
+  class: io.confluent.connect.jdbc.JdbcSourceConnector
+  tasksMax: 2
+  config:
+    poll.interval.ms: '3000'
+    mode: timestamp
+    timestamp.column.name: FECHA_REG
+    numeric.mapping: best_fit
+    decimal.handling.mode: precise
+    connection.url: 'jdbc:oracle:thin:@//bogexavm1-devqa-scan.claro.co:1525/SRV_COM_MINTICKPISUPPORT_QA.bogexaqapri1.cesdevqavcn1.oraclevcn.com'
+    connection.user: 'MINTICKPI_QA'
+    connection.password: 'C0l0m6i4_2o25'
+    validate.non.null: 'false'
+    query: 'SELECT
+        ANNO AS ANNO,
+        MES AS MES,
+        ESTRATEGIA_MERCADO AS ESTRATEGIA_MERCADO,
+        ID_ZONA AS ID_ZONA,
+        ID_AMBITO AS ID_AMBITO,
+        ID_TECNOLOGIA AS ID_TECNOLOGIA,
+        TRAFICO_CURSADO AS TRAFICO_CURSADO,
+        PORC_TRAFICO AS PORC_TRAFICO,
+        TENDENCIA AS TENDENCIA,
+        FASE_MERCADO AS FASE_MERCADO,
+        FECHA_REG AS FECHA_REG,
+        ID_TRAFICOVOZ AS ID_TRAFICOVOZ,
+        TIPO_OPERACION AS TIPO_OPERACION
+        FROM MINTICKPI_QA.TB_COM_TRFVOICEANS
+        WHERE FECHA_REG > ?
+          AND FECHA_REG IS NOT NULL
+          AND EXTRACT(MONTH FROM FECHA_REG) = 1
+          AND STATUS = 4008
+        ORDER BY FECHA_REG'
+    topic.name: 'PerIndiMINTICRep06Topic'
+    errors.tolerance: all
+    errors.log.enable: true
+    errors.log.include.messages: true
+    errors.deadletterqueue.topic.name: 'dlq.PerIndiMINTICRep06Topic'
+    errors.deadletterqueue.context.headers.enable: true

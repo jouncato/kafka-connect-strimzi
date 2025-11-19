@@ -1,0 +1,39 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: msmttrfsect4ganspubsourceconnectors05reintento
+  namespace: nm-mintic-aro-dev
+  labels:
+    strimzi.io/cluster: connect-reintentos
+spec:
+  class: io.confluent.connect.jdbc.JdbcSourceConnector
+  tasksMax: 2 # Número máximo de tareas paralelas para el conector
+
+  config:
+    poll.interval.ms: '3000' # Intervalo (ms) entre cada consulta a la base de datos
+
+    mode: timestamp # Modo incremental basado en una columna timestamp
+    timestamp.column.name: FECHA_REG # Columna que se usa para detectar nuevos registros
+
+    numeric.mapping: best_fit # Convierte los números al tipo más adecuado en Kafka
+    decimal.handling.mode: precise # Conserva la precisión exacta de los decimales
+
+    connection.url: '${env:ORACLE_STRING_ENV}' # URL de conexión JDBC a Oracle (desde variable de entorno)
+    connection.user: '${env:ORACLE_USER_ENV}' # Usuario para la conexión a Oracle
+    connection.password: '${env:ORACLE_PASS_ENV}' # Contraseña para la conexión a Oracle
+
+    validate.non.null: 'false' # Permite insertar nulos sin validar campos NOT NULL
+
+    transforms: castFields # Nombre lógico de la transformación aplicada
+    transforms.castFields.type: org.apache.kafka.connect.transforms.Cast$Value # Tipo de transformación: casteo del valor
+    transforms.castFields.spec: 'FECHA_REG:string' # Castea la columna FECHA_REG a tipo string
+
+    query: '${env:QUERYFINAL_SOURCE_ENV}' # Consulta SQL que extrae los datos desde Oracle
+    topic.prefix: '${env:TOPIC_SOURCE_ENV}' # Prefijo del tópico destino (opcional si se usa topic.name)
+    topic.name: '${env:TOPIC_SOURCE_ENV}' # Tópico donde se publicarán los datos extraídos
+
+    errors.tolerance: all # Tolera errores y continúa procesando
+    errors.log.enable: true # Habilita el log de errores
+    errors.log.include.messages: true # Incluye el contenido del mensaje fallido en los logs
+    errors.deadletterqueue.topic.name: 'dlq.${env:TOPIC_SOURCE_ENV}' # Tópico de Dead Letter Queue para errores (reemplazar por nombre real si es necesario)
+    errors.deadletterqueue.context.headers.enable: true # Incluye contexto del error en los headers del mensaje en el DLQ

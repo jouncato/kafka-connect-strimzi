@@ -1,0 +1,47 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: msperindimtfinalvsourceconnectors11reintentos
+  namespace: nm-mintic-aro-dev
+  labels:
+    strimzi.io/cluster: connect-reintentos
+spec:
+  class: io.confluent.connect.jdbc.JdbcSourceConnector
+  tasksMax: 2
+  config:
+    poll.interval.ms: '3000'
+    mode: timestamp
+    timestamp.column.name: FECHA_REG
+    numeric.mapping: best_fit
+    decimal.handling.mode: precise
+    connection.url: 'jdbc:oracle:thin:@//bogexavm1-devqa-scan.claro.co:1525/SRV_COM_MINTICKPISUPPORT_QA.bogexaqapri1.cesdevqavcn1.oraclevcn.com'
+    connection.user: 'MINTICKPI_QA'
+    connection.password: 'C0l0m6i4_2o25'
+    validate.non.null: 'false'
+    query: 'SELECT
+        ANNO AS ANNO,
+        MES AS MES,
+        AMBITO AS AMBITO,
+        ID_AMBITO AS ID_AMBITO,
+        LOCALIDAD AS LOCALIDAD,
+        ZONA AS ZONA,
+        VALOR_INDICADOR AS VALOR_INDICADOR,
+        SUPERA_VALOR_OBJETIVO AS SUPERA_VALOR_OBJETIVO,
+        MUNICIPIO AS MUNICIPIO,
+        DEPARTAMENTO AS DEPARTAMENTO,
+        ANEXO AS ANEXO,
+        FECHA_REG AS FECHA_REG,
+        ID_VALORESFINALES AS ID_VALORESFINALES,
+        TIPO_OPERACION AS TIPO_OPERACION
+        FROM MINTICKPI_QA.TB_COM_FINALVALUESANS
+        WHERE FECHA_REG > ?
+          AND FECHA_REG IS NOT NULL
+          AND EXTRACT(MONTH FROM FECHA_REG) = 1
+          AND STATUS = 4008
+        ORDER BY FECHA_REG'
+    topic.name: 'PerIndiMINTICRep11Topic'
+    errors.tolerance: all
+    errors.log.enable: true
+    errors.log.include.messages: true
+    errors.deadletterqueue.topic.name: 'dlq.PerIndiMINTICRep11Topic'
+    errors.deadletterqueue.context.headers.enable: true

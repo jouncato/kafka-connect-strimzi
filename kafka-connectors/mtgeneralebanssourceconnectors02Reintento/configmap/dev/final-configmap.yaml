@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minticrep02-reintento-configmap
+  namespace: nm-mintic-aro-dev
+binaryData: {}
+immutable: false
+data:
+  TOPIC_SOURCE: PerIndiminticrep02Topic

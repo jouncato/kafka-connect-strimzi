@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finalconnect-configmap
+  namespace: nm-mintic-aro-dev
+binaryData: {}
+immutable: false
+data:
+  QUERYFINAL_SOURCE: 'SELECT ANNO, MES, AMBITO, ID_AMBITO, LOCALIDAD, ZONA, VALOR_INDICADOR, SUPERA_VALOR_OBJETIVO, MUNICIPIO, DEPARTAMENTO, ANEXO, FECHA_REG, TO_CHAR(ID_VALORESFINALES) AS ID_VALORESFINALES, TIPO_OPERACION FROM TB_COM_FINALVALUES'
+  TOPIC_SOURCE: trotickreportmintictopic

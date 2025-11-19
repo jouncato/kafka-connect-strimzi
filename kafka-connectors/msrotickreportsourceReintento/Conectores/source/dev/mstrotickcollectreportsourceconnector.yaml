@@ -1,0 +1,38 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: msrotickreportsourcereintento
+  namespace: nm-mintic-aro-dev
+  labels:
+    strimzi.io/cluster: connect-trotick
+spec:
+  class: io.confluent.connect.jdbc.JdbcSourceConnector
+  tasksMax: 2
+
+  config:
+    poll.interval.ms: '3000'
+    incremental.query.chunk.size: 1000 # Preguntar <-- si hay mucha cantidad de nuevos
+    mode: incrementing # <-- Modo incremental basado en ID
+    incrementing.column.name: ID # <-- Columna incremental
+
+    numeric.mapping: best_fit
+    decimal.handling.mode: precise
+
+    connection.url: '${env:ORACLE_STRING_ENV}'
+    connection.user: '${env:ORACLE_USER_ENV}'
+    connection.password: '${env:ORACLE_PASS_ENV}'
+
+    validate.non.null: 'false'
+
+    transforms: castFields
+    transforms.castFields.type: org.apache.kafka.connect.transforms.Cast$Value
+    transforms.castFields.spec: 'FECHAHORAREGISTRO:string' # Convertir FECHAHORAREGISTRO a string
+
+    query: '${env:QUERYFINAL_SOURCE_ENV}' # Consulta sin WHERE  
+    topic.name: '${env:TOPIC_SOURCE_ENV}'
+
+    errors.tolerance: all
+    errors.log.enable: true
+    errors.log.include.messages: true
+    errors.deadletterqueue.topic.name: 'dlq.${env:TOPIC_SOURCE_ENV}'
+    errors.deadletterqueue.context.headers.enable: true

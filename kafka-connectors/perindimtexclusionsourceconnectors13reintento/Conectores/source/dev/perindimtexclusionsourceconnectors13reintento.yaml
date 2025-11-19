@@ -1,0 +1,59 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: perindimtexclusionsourceconnectors13reintento
+  namespace: nm-mintic-aro-dev
+  labels:
+    strimzi.io/cluster: connect-reintentos
+spec:
+  class: io.confluent.connect.jdbc.JdbcSourceConnector
+  tasksMax: 2
+  config:
+    poll.interval.ms: '3000'
+    mode: timestamp
+    timestamp.column.name: FECHA_REG
+    numeric.mapping: best_fit
+    decimal.handling.mode: precise
+    connection.url: 'jdbc:oracle:thin:@//bogexavm1-devqa-scan.claro.co:1525/SRV_COM_MINTICKPISUPPORT_QA.bogexaqapri1.cesdevqavcn1.oraclevcn.com'
+    connection.user: 'MINTICKPI_QA'
+    connection.password: 'C0l0m6i4_2o25'
+    validate.non.null: 'false'
+    query: 'SELECT
+        ANNO AS ANNO,
+        MES AS MES,
+        NOMBRE_ESTACION_BASE AS NOMBRE_ESTACION_BASE,
+        ID_TECNOLOGIA AS ID_TECNOLOGIA,
+        TRANSMISION_SATELITAL AS TRANSMISION_SATELITAL,
+        DEPARTAMENTO AS DEPARTAMENTO,
+        MUNICIPIO AS MUNICIPIO,
+        DIVISION_ADMINISTRATIVA AS DIVISION_ADMINISTRATIVA,
+        FECHA_INICIO_FALLA AS FECHA_INICIO_FALLA,
+        HORA_INICIO_FALLA AS HORA_INICIO_FALLA,
+        TIEMPO_FALLA AS TIEMPO_FALLA,
+        TIPO_FALLA AS TIPO_FALLA,
+        DESCRIPCION_FALLA AS DESCRIPCION_FALLA,
+        DIAGNOSTICO_FALLA AS DIAGNOSTICO_FALLA,
+        SOLUCION_FALLA AS SOLUCION_FALLA,
+        TICKET AS TICKET,
+        CLASIFICACION_EXCLUSION AS CLASIFICACION_EXCLUSION,
+        TIPIFICACION_EXCLUSION AS TIPIFICACION_EXCLUSION,
+        DESCRIPCION_EXCLUSION AS DESCRIPCION_EXCLUSION,
+        SOPORTES_EVIDENCIAS AS SOPORTES_EVIDENCIAS,
+        FECHA_REG AS FECHA_REG,
+        ID_EXCLUSIONESANS AS ID_EXCLUSIONESANS,
+        ID_EXCLUSIONES AS ID_EXCLUSIONES,
+        STATUS AS STATUS,
+        MESSAGE AS MESSAGE,
+        TIPO_OPERACION AS TIPO_OPERACION
+        FROM TB_COM_EXCLUSIONANS
+        WHERE FECHA_REG IS NOT NULL
+        AND FECHA_REG > ?
+        AND EXTRACT(MONTH FROM FECHA_REG) = 1
+        AND STATUS = 4008
+        ORDER BY FECHA_REG'
+    topic.name: 'PerIndiminticrep13Topic'
+    errors.tolerance: all
+    errors.log.enable: true
+    errors.log.include.messages: true
+    errors.deadletterqueue.topic.name: 'dlq.PerIndiminticrep13Topic'
+    errors.deadletterqueue.context.headers.enable: true

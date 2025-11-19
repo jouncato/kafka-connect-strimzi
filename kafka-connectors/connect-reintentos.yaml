@@ -1,0 +1,118 @@
+﻿apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnect
+metadata:
+  annotations:
+    strimzi.io/use-connector-resources: 'true'
+  creationTimestamp: '2025-10-30T15:27:02Z'
+  generation: 3
+  managedFields:
+    - apiVersion: kafka.strimzi.io/v1beta2
+      fieldsType: FieldsV1
+      fieldsV1:
+        'f:metadata':
+          'f:annotations':
+            .: {}
+            'f:strimzi.io/use-connector-resources': {}
+        'f:spec':
+          .: {}
+          'f:bootstrapServers': {}
+          'f:config':
+            'f:config.storage.topic': {}
+            'f:config.providers': {}
+            'f:offset.storage.replication.factor': {}
+            'f:status.storage.replication.factor': {}
+            .: {}
+            'f:config.providers.env.class': {}
+            'f:status.storage.topic': {}
+            'f:offset.storage.topic': {}
+            'f:config.storage.replication.factor': {}
+            'f:group.id': {}
+          'f:image': {}
+          'f:replicas': {}
+          'f:resources':
+            .: {}
+            'f:limits':
+              .: {}
+              'f:cpu': {}
+              'f:memory': {}
+            'f:requests':
+              .: {}
+              'f:cpu': {}
+              'f:memory': {}
+          'f:tls':
+            .: {}
+            'f:trustedCertificates': {}
+          'f:version': {}
+      manager: Mozilla
+      operation: Update
+      time: '2025-10-30T16:14:11Z'
+    - apiVersion: kafka.strimzi.io/v1beta2
+      fieldsType: FieldsV1
+      fieldsV1:
+        'f:status':
+          .: {}
+          'f:conditions': {}
+          'f:connectorPlugins': {}
+          'f:labelSelector': {}
+          'f:observedGeneration': {}
+          'f:replicas': {}
+          'f:url': {}
+      manager: strimzi-cluster-operator
+      operation: Update
+      subresource: status
+      time: '2025-10-31T16:36:25Z'
+  name: connect-reintentos
+  namespace: nm-mintic-aro-dev
+  resourceVersion: '889308377'
+  uid: 112b96d5-7444-4af7-a453-3b9fba41c134
+spec:
+  bootstrapServers: 'mintic-kafka-bootstrap:9093'
+  config:
+    status.storage.topic: connect-cluster-reintentos-status
+    status.storage.replication.factor: -1
+    offset.storage.topic: connect-cluster-reintentos-offsets
+    group.id: connect-cluster-reintentos
+    config.storage.replication.factor: -1
+    config.storage.topic: connect-cluster-reintentos-configs
+    config.providers: env
+    offset.storage.replication.factor: -1
+    config.providers.env.class: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+  image: 'image-registry.openshift-image-registry.svc:5000/nm-mintic-aro-dev/custom-connect:v1.3.0'
+  replicas: 1
+  resources:
+    limits:
+      cpu: '1'
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  tls:
+    trustedCertificates:
+      - certificate: ca.crt
+        secretName: mintic-cluster-ca-cert
+  version: 4.0.0
+status:
+  conditions:
+    - lastTransitionTime: '2025-10-31T16:36:25.254097616Z'
+      status: 'True'
+      type: Ready
+  connectorPlugins:
+    - class: io.confluent.connect.jdbc.JdbcSinkConnector
+      type: sink
+      version: 10.8.4
+    - class: io.confluent.connect.jdbc.JdbcSourceConnector
+      type: source
+      version: 10.8.4
+    - class: org.apache.kafka.connect.mirror.MirrorCheckpointConnector
+      type: source
+      version: 4.0.0.redhat-00013
+    - class: org.apache.kafka.connect.mirror.MirrorHeartbeatConnector
+      type: source
+      version: 4.0.0.redhat-00013
+    - class: org.apache.kafka.connect.mirror.MirrorSourceConnector
+      type: source
+      version: 4.0.0.redhat-00013
+  labelSelector: 'strimzi.io/cluster=connect-reintentos,strimzi.io/name=connect-reintentos-connect,strimzi.io/kind=KafkaConnect'
+  observedGeneration: 3
+  replicas: 1
+  url: 'http://connect-reintentos-connect-api.nm-mintic-aro-dev.svc:8083'
